@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Labor Management Dashboard</title>
+  <meta name="description" content="Responsive labor management dashboard with administrator and supervisor workflows, designed for GitHub Pages and Google Sheets backend." />
+  <link rel="preconnect" href="https://api.fontshare.com" />
+  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root, [data-theme="light"] {
+      --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+      --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+      --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+      --text-lg: clamp(1.125rem, 1rem + 0.75vw, 1.5rem);
+      --text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2.25rem);
+      --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem; --space-5: 1.25rem; --space-6: 1.5rem; --space-8: 2rem; --space-10: 2.5rem; --space-12: 3rem; --space-16: 4rem;
+      --color-bg: #f7f6f2; --color-surface: #f9f8f5; --color-surface-2: #fbfbf9; --color-surface-offset: #f3f0ec; --color-surface-dynamic: #e6e4df;
+      --color-divider: #dcd9d5; --color-border: #d4d1ca; --color-text: #28251d; --color-text-muted: #6f6d67; --color-text-faint: #999790; --color-text-inverse: #f9f8f4;
+      --color-primary: #01696f; --color-primary-hover: #0c4e54; --color-primary-highlight: #cedcd8;
+      --color-success: #437a22; --color-success-highlight: #d4dfcc; --color-error: #a13544; --color-error-highlight: #dececb; --color-warning: #964219;
+      --radius-sm: 0.375rem; --radius-md: 0.5rem; --radius-lg: 0.75rem; --radius-xl: 1rem; --radius-full: 9999px;
+      --shadow-sm: 0 1px 2px rgba(24,24,24,0.06); --shadow-md: 0 4px 12px rgba(24,24,24,0.08); --shadow-lg: 0 12px 32px rgba(24,24,24,0.12);
+      --font-body: 'Satoshi', 'Inter', sans-serif;
+      --font-display: 'Satoshi', 'Inter', sans-serif;
+      --transition: 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    [data-theme="dark"] {
+      --color-bg: #171614; --color-surface: #1c1b19; --color-surface-2: #201f1d; --color-surface-offset: #1d1c1a; --color-surface-dynamic: #2d2c2a;
+      --color-divider: #262523; --color-border: #393836; --color-text: #cdccca; --color-text-muted: #9b9a97; --color-text-faint: #6e6d6a; --color-text-inverse: #2b2a28;
+      --color-primary: #4f98a3; --color-primary-hover: #227f8b; --color-primary-highlight: #313b3b; --color-success: #6daa45; --color-success-highlight: #3a4435;
+      --color-error: #dd6974; --color-error-highlight: #574848; --shadow-sm: 0 1px 2px rgba(0,0,0,0.2); --shadow-md: 0 4px 12px rgba(0,0,0,0.3); --shadow-lg: 0 12px 32px rgba(0,0,0,0.4);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-text-size-adjust: none; text-size-adjust: none; scroll-behavior: smooth; }
+    body { min-height: 100dvh; line-height: 1.6; font-family: var(--font-body); font-size: var(--text-base); color: var(--color-text); background: var(--color-bg); }
+    img, svg, canvas { display: block; max-width: 100%; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; border: none; }
+    table { width: 100%; border-collapse: collapse; }
+    a, button, input, select, textarea { transition: background var(--transition), color var(--transition), border-color var(--transition), box-shadow var(--transition), transform var(--transition); }
+    :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    .hidden { display: none !important; }
+    .skip-link { position: absolute; top: -40px; left: var(--space-4); background: var(--color-primary); color: var(--color-text-inverse); padding: var(--space-2) var(--space-4); border-radius: var(--radius-md); z-index: 999; }
+    .skip-link:focus { top: var(--space-4); }
+    .app-shell { min-height: 100dvh; display: grid; grid-template-columns: 280px 1fr; }
+    .sidebar { background: linear-gradient(180deg, var(--color-surface), var(--color-surface-2)); border-right: 1px solid var(--color-border); padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-6); position: sticky; top: 0; height: 100dvh; }
+    .brand { display: flex; align-items: center; gap: var(--space-3); }
+    .brand-mark { width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover)); display: grid; place-items: center; color: white; box-shadow: var(--shadow-md); }
+    .brand-mark svg { width: 22px; height: 22px; }
+    .brand-text h1 { font-family: var(--font-display); font-size: var(--text-lg); line-height: 1.1; }
+    .brand-text p { font-size: var(--text-sm); color: var(--color-text-muted); }
+    .nav-group { display: grid; gap: var(--space-2); }
+    .nav-label { font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-text-muted); }
+    .nav-btn { width: 100%; text-align: left; padding: var(--space-3) var(--space-4); border: 1px solid transparent; border-radius: var(--radius-lg); background: transparent; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+    .nav-btn.active, .nav-btn:hover { background: var(--color-primary-highlight); border-color: color-mix(in srgb, var(--color-primary) 18%, var(--color-border)); }
+    .nav-btn small { color: var(--color-text-muted); }
+    .sidebar-footer { margin-top: auto; display: grid; gap: var(--space-3); }
+    .theme-toggle, .secondary-btn, .primary-btn, .danger-btn { min-height: 44px; border-radius: var(--radius-lg); padding: var(--space-3) var(--space-4); }
+    .theme-toggle, .secondary-btn { background: var(--color-surface-offset); border: 1px solid var(--color-border); }
+    .primary-btn { background: var(--color-primary); color: var(--color-text-inverse); }
+    .primary-btn:hover { background: var(--color-primary-hover); }
+    .danger-btn { background: var(--color-error); color: white; }
+    .content { min-width: 0; }
+    .topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-4) var(--space-6); border-bottom: 1px solid var(--color-border); background: color-mix(in srgb, var(--color-bg) 88%, transparent); backdrop-filter: blur(18px); }
+    .topbar h2 { font-size: var(--text-xl); line-height: 1.1; }
+    .topbar p { color: var(--color-text-muted); font-size: var(--text-sm); }
+    .topbar-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+    .status-pill { display: inline-flex; align-items: center; gap: var(--space-2); padding: 0.5rem 0.75rem; border-radius: var(--radius-full); background: var(--color-surface-offset); border: 1px solid var(--color-border); font-size: var(--text-sm); }
+    .status-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--color-success); }
+    main { padding: var(--space-6); display: grid; gap: var(--space-6); }
+    .card { background: var(--color-surface); border: 1px solid color-mix(in srgb, var(--color-text) 10%, transparent); border-radius: var(--radius-xl); box-shadow: var(--shadow-sm); }
+    .card-header { padding: var(--space-5) var(--space-5) 0; display: flex; justify-content: space-between; align-items: start; gap: var(--space-4); }
+    .card-header h3 { font-size: var(--text-lg); }
+    .card-header p { color: var(--color-text-muted); font-size: var(--text-sm); }
+    .card-body { padding: var(--space-5); }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: var(--space-4); }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: var(--space-4); }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--space-4); }
+    .metric-card { padding: var(--space-5); display: grid; gap: var(--space-2); min-height: 132px; }
+    .metric-card span { font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-text-muted); }
+    .metric-card strong { font-size: clamp(1.8rem, 1.5rem + 1vw, 2.5rem); line-height: 1; font-variant-numeric: tabular-nums; }
+    .metric-card small { color: var(--color-text-muted); }
+    .metric-bar { height: 8px; border-radius: var(--radius-full); background: var(--color-surface-dynamic); overflow: hidden; }
+    .metric-bar > div { height: 100%; background: linear-gradient(90deg, var(--color-primary), var(--color-primary-hover)); border-radius: inherit; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--space-4); }
+    .full-span { grid-column: 1 / -1; }
+    .field { display: grid; gap: var(--space-2); }
+    .field label { font-size: var(--text-sm); font-weight: 600; }
+    .field input, .field select, .field textarea { min-height: 46px; border-radius: var(--radius-lg); border: 1px solid var(--color-border); background: var(--color-surface-2); padding: 0.8rem 0.9rem; }
+    .field textarea { min-height: 96px; resize: vertical; }
+    .inline-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+    .table-wrap { overflow-x: auto; }
+    .data-table th, .data-table td { padding: 0.95rem 0.75rem; border-bottom: 1px solid var(--color-divider); text-align: left; vertical-align: top; font-size: var(--text-sm); }
+    .data-table th { color: var(--color-text-muted); font-weight: 700; background: color-mix(in srgb, var(--color-surface-offset) 55%, transparent); }
+    .badge { display: inline-flex; align-items: center; gap: var(--space-1); padding: 0.35rem 0.65rem; border-radius: var(--radius-full); font-size: var(--text-xs); font-weight: 700; }
+    .badge.success { background: var(--color-success-highlight); color: var(--color-success); }
+    .badge.warning { background: color-mix(in srgb, var(--color-warning) 12%, var(--color-surface)); color: var(--color-warning); }
+    .badge.primary { background: var(--color-primary-highlight); color: var(--color-primary); }
+    .split-layout { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: var(--space-4); }
+    .chart-box { min-height: 320px; padding: var(--space-5); }
+    .login-screen { min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: var(--space-6); background: var(--color-surface-offset); }
+    .login-card { width: min(420px, 96vw); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 28px; box-shadow: var(--shadow-lg); overflow: hidden; display: flex; flex-direction: column; align-items: stretch; }
+    .login-panel { padding: clamp(2rem, 6vw, 3rem); display: flex; flex-direction: column; gap: var(--space-5); }
+    .login-title { margin-bottom: var(--space-2); }
+    @media (max-width: 640px) {
+      .login-card { width: 100%; border-radius: 0; min-height: 100dvh; box-shadow: none; }
+      .login-panel { padding: var(--space-5); }
+    }
+    .hero-list { display: grid; gap: var(--space-3); }
+    .hero-item { display: flex; gap: var(--space-3); align-items: start; padding: var(--space-4); background: color-mix(in srgb, var(--color-surface-2) 85%, transparent); border: 1px solid var(--color-border); border-radius: var(--radius-xl); }
+    .hero-icon { flex: 0 0 42px; width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: var(--color-primary-highlight); color: var(--color-primary); }
+    .login-title { display: grid; gap: var(--space-3); }
+    .login-title h2 { font-size: clamp(2rem, 1.4rem + 2vw, 3rem); line-height: 1.05; }
+    .muted { color: var(--color-text-muted); }
+    .formula-box { display: grid; gap: var(--space-2); padding: var(--space-4); border-radius: var(--radius-lg); background: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface)); border: 1px dashed color-mix(in srgb, var(--color-primary) 30%, var(--color-border)); }
+    .formula-box strong { font-size: var(--text-lg); }
+    .workers-grid { display: grid; gap: var(--space-3); }
+    .worker-row { display: grid; grid-template-columns: 1.15fr 0.8fr 0.85fr 0.85fr; gap: var(--space-3); align-items: center; padding: var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface-2); }
+    .worker-name strong { display: block; }
+    .worker-name small { color: var(--color-text-muted); }
+    .toggle-group { display: inline-grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--space-2); padding: 0.3rem; background: var(--color-surface-offset); border-radius: var(--radius-full); border: 1px solid var(--color-border); }
+    .toggle-btn { min-height: 38px; min-width: 94px; border-radius: var(--radius-full); padding: 0.45rem 0.85rem; background: transparent; }
+    .toggle-btn.active.present { background: var(--color-success); color: white; }
+    .toggle-btn.active.absent { background: var(--color-error); color: white; }
+    .summary-panel { display: grid; gap: var(--space-4); }
+    .summary-box { padding: var(--space-5); border-radius: var(--radius-xl); background: var(--color-surface-offset); border: 1px solid var(--color-border); }
+    .summary-box strong { font-size: var(--text-xl); line-height: 1; font-variant-numeric: tabular-nums; }
+    .toast { position: fixed; right: var(--space-4); bottom: var(--space-4); background: var(--color-text); color: var(--color-text-inverse); padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); z-index: 99; opacity: 0; transform: translateY(14px); pointer-events: none; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .empty-state { padding: var(--space-8); text-align: center; display: grid; gap: var(--space-3); place-items: center; }
+    .empty-state .hero-icon { margin-inline: auto; }
+    .mobile-bar { display: none; }
+    @media (max-width: 1120px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .mobile-bar { display: flex; position: sticky; bottom: 0; z-index: 40; border-top: 1px solid var(--color-border); background: color-mix(in srgb, var(--color-bg) 92%, transparent); backdrop-filter: blur(14px); padding: var(--space-3); justify-content: space-around; }
+      .mobile-bar button { min-width: 44px; min-height: 44px; border-radius: var(--radius-lg); padding: 0.55rem 0.9rem; background: transparent; }
+      .mobile-bar button.active { background: var(--color-primary-highlight); color: var(--color-primary); }
+      .grid-4, .grid-3, .grid-2, .split-layout, .form-grid, .worker-row, .login-card { grid-template-columns: 1fr; }
+      .topbar { padding: var(--space-4); }
+      main { padding: var(--space-4); }
+    }
+    @media (max-width: 640px) {
+      .topbar-actions { width: 100%; justify-content: stretch; }
+      .topbar-actions > * { flex: 1 1 auto; }
+      .inline-actions { flex-direction: column; align-items: stretch; }
+      .toggle-btn { min-width: auto; }
+      .login-panel { padding: var(--space-6); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#mainContent">Skip to content</a>
+
+  <section id="loginScreen" class="login-screen">
+    <div class="login-card">
+      <div class="login-panel">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M4 18L10 6l3 6 2-4 5 10"></path>
+              <path d="M4 18h16"></path>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1>LaborHub</h1>
+            <p>Project labor control for field operations</p>
+          </div>
+        </div>
+
+        <div class="login-title">
+          <span class="badge primary">Production-ready frontend</span>
+          <h2>Industrial labor management dashboard.</h2>
+          <p class="muted">Administrator can configure projects, supervisors, labor roles, and rates. Supervisors update worker attendance by date, and the cost rolls up instantly into dashboard analytics.</p>
+        </div>
+
+        <form id="loginForm" class="form-grid" autocomplete="off">
+          <!-- Apps Script URL input removed, now hardcoded in JS -->
+          <div class="field">
+            <label for="username">Username</label>
+            <input id="username" name="username" type="text" placeholder="Enter username" required />
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" placeholder="Enter password" required />
+          </div>
+          <div class="field full-span">
+            <label for="role">Login role</label>
+            <select id="role" name="role">
+              <option value="administrator">Administrator</option>
+              <option value="supervisor">Supervisor</option>
+            </select>
+          </div>
+          <div class="full-span inline-actions">
+            <button class="primary-btn" type="submit">Login to dashboard</button>
+            <button class="secondary-btn" type="button" id="loadDemoBtn">Load demo data</button>
+          </div>
+        </form>
+
+        <!-- Cost logic card removed -->
+      </div>
+
+      <!-- Removed aside: no more info cards, so no empty space -->
+    </div>
+  </section>
+
+  <div id="appShell" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 18L10 6l3 6 2-4 5 10"></path><path d="M4 18h16"></path></svg>
+        </div>
+        <div class="brand-text">
+          <h1>LaborHub</h1>
+          <p id="sidebarRoleText">Administrator workspace</p>
+        </div>
+      </div>
+
+      <div class="nav-group">
+        <span class="nav-label">Navigation</span>
+        <button class="nav-btn active" data-view-target="dashboardView">Dashboard <small>Overview</small></button>
+        <button class="nav-btn" data-view-target="projectsView">Projects <small>Setup</small></button>
+        <button class="nav-btn" data-view-target="attendanceView">Attendance <small>Daily update</small></button>
+      </div>
+
+      <div class="nav-group">
+        <span class="nav-label">Account</span>
+        <div class="summary-box">
+          <div class="muted" style="font-size: var(--text-sm);">Signed in as</div>
+          <strong id="sidebarUserName" style="font-size: var(--text-lg);">-</strong>
+          <div id="sidebarUserMeta" class="muted" style="font-size: var(--text-sm);">-</div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme">Toggle theme</button>
+        <button class="secondary-btn" type="button" id="refreshBtn">Refresh data</button>
+        <button class="danger-btn" type="button" id="logoutBtn">Logout</button>
+      </div>
+    </aside>
+
+    <div class="content">
+      <header class="topbar">
+        <div>
+          <h2 id="pageTitle">Dashboard</h2>
+          <p id="pageSubtitle">Live labor cost tracking connected to Google Sheets.</p>
+        </div>
+        <div class="topbar-actions">
+          <div class="status-pill"><span class="status-dot"></span><span id="syncStatusText">Connected</span></div>
+          <div class="status-pill" id="currentDateBadge">-</div>
+        </div>
+      </header>
+
+      <main id="mainContent">
+        <section id="dashboardView" class="view-panel">
+          <div class="grid-4" id="metricsGrid"></div>
+          <div class="split-layout">
+            <article class="card chart-box">
+              <div class="card-header">
+                <div>
+                  <h3>Project cost summary</h3>
+                  <p>Estimated cost versus actual attendance-based cost.</p>
+                </div>
+              </div>
+              <div class="card-body"><canvas id="costChart" aria-label="Project cost chart"></canvas></div>
+            </article>
+            <article class="card chart-box">
+              <div class="card-header">
+                <div>
+                  <h3>Attendance trend</h3>
+                  <p>Present worker count across recent dates.</p>
+                </div>
+              </div>
+              <div class="card-body"><canvas id="attendanceChart" aria-label="Attendance trend chart"></canvas></div>
+            </article>
+          </div>
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h3>Project overview</h3>
+                <p>Latest project assignments, labor setup, and supervisor coverage.</p>
+              </div>
+            </div>
+            <div class="card-body table-wrap">
+              <table class="data-table" id="projectSummaryTable">
+                <thead><tr><th>Project</th><th>Location</th><th>Supervisors</th><th>Workers</th><th>Estimated</th><th>Actual</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <section id="projectsView" class="view-panel hidden">
+          <div id="adminProjectsArea">
+            <div class="grid-2">
+              <article class="card">
+                <div class="card-header"><div><h3>Create new project</h3><p>Set up project information and target budget.</p></div></div>
+                <div class="card-body">
+                  <form id="projectForm" class="form-grid">
+                    <div class="field"><label for="projectName">Project name</label><input id="projectName" required /></div>
+                    <div class="field"><label for="projectLocation">Location</label><input id="projectLocation" required /></div>
+                    <div class="field full-span"><label for="projectDescription">Description</label><textarea id="projectDescription"></textarea></div>
+                    <div class="field"><label for="projectStartDate">Start date</label><input id="projectStartDate" type="date" /></div>
+                    <div class="field"><label for="projectEstimatedCost">Estimated project cost</label><input id="projectEstimatedCost" type="number" min="0" step="0.01" placeholder="e.g. 25000" /></div>
+                    <div class="full-span inline-actions"><button class="primary-btn" type="submit">Save project</button></div>
+                  </form>
+                </div>
+              </article>
+
+              <article class="card">
+                <div class="card-header"><div><h3>Create supervisor login</h3><p>Store credentials in Google Sheet and assign role.</p></div></div>
+                <div class="card-body">
+                  <form id="userForm" class="form-grid">
+                    <div class="field"><label for="userFullName">Full name</label><input id="userFullName" required /></div>
+                    <div class="field"><label for="userUsername">Username</label><input id="userUsername" required /></div>
+                    <div class="field"><label for="userPassword">Password</label><input id="userPassword" required /></div>
+                    <div class="field"><label for="userRole">Role</label><select id="userRole"><option value="supervisor">Supervisor</option><option value="administrator">Administrator</option></select></div>
+                    <div class="full-span inline-actions"><button class="primary-btn" type="submit">Save user</button></div>
+                  </form>
+                </div>
+              </article>
+            </div>
+
+            <div class="grid-2">
+              <article class="card">
+                <div class="card-header"><div><h3>Add labor role</h3><p>Define labor category with daily rate.</p></div></div>
+                <div class="card-body">
+                  <form id="laborRoleForm" class="form-grid">
+                    <div class="field"><label for="laborRoleName">Labor role</label><input id="laborRoleName" required /></div>
+                    <div class="field"><label for="laborDailyRate">Daily rate</label><input id="laborDailyRate" type="number" min="0" step="0.01" required /></div>
+                    <div class="full-span inline-actions"><button class="primary-btn" type="submit">Save labor role</button></div>
+                  </form>
+                </div>
+              </article>
+
+              <article class="card">
+                <div class="card-header"><div><h3>Assign supervisors to project</h3><p>Multiple supervisors can be linked to one project.</p></div></div>
+                <div class="card-body">
+                  <form id="assignmentForm" class="form-grid">
+                    <div class="field"><label for="assignProject">Project</label><select id="assignProject" required></select></div>
+                    <div class="field"><label for="assignSupervisor">Supervisor</label><select id="assignSupervisor" required></select></div>
+                    <div class="full-span inline-actions"><button class="primary-btn" type="submit">Assign supervisor</button></div>
+                  </form>
+                </div>
+              </article>
+            </div>
+
+            <div class="grid-2">
+              <article class="card">
+                <div class="card-header"><div><h3>Add worker</h3><p>Attach worker to project with labor role and supervisor.</p></div></div>
+                <div class="card-body">
+                  <form id="workerForm" class="form-grid">
+                    <div class="field"><label for="workerName">Worker full name</label><input id="workerName" required /></div>
+                    <div class="field"><label for="workerCode">Worker code</label><input id="workerCode" placeholder="Optional" /></div>
+                    <div class="field"><label for="workerProject">Project</label><select id="workerProject" required></select></div>
+                    <div class="field"><label for="workerSupervisor">Supervisor</label><select id="workerSupervisor" required></select></div>
+                    <div class="field"><label for="workerRole">Labor role</label><select id="workerRole" required></select></div>
+                    <div class="field"><label for="workerDailyRate">Daily rate</label><input id="workerDailyRate" type="number" min="0" step="0.01" required /></div>
+                    <div class="full-span inline-actions"><button class="primary-btn" type="submit">Save worker</button></div>
+                  </form>
+                </div>
+              </article>
+
+              <article class="card">
+                <div class="card-header"><div><h3>Master data snapshot</h3><p>Current projects, supervisors, labor roles, and workers.</p></div></div>
+                <div class="card-body summary-panel" id="masterDataSummary"></div>
+              </article>
+            </div>
+          </div>
+
+          <div id="supervisorProjectsArea" class="hidden">
+            <article class="card">
+              <div class="empty-state">
+                <div class="hero-icon">S</div>
+                <h3>Project setup is managed by administrator.</h3>
+                <p class="muted">Supervisors can review only assigned projects and update attendance from the Attendance tab.</p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section id="attendanceView" class="view-panel hidden">
+          <div class="grid-2">
+            <article class="card">
+              <div class="card-header"><div><h3>Attendance selection</h3><p>Choose project and date before marking workers.</p></div></div>
+              <div class="card-body">
+                <form id="attendanceFilterForm" class="form-grid">
+                  <div class="field"><label for="attendanceProject">Project</label><select id="attendanceProject" required></select></div>
+                  <div class="field"><label for="attendanceDate">Attendance date</label><input id="attendanceDate" type="date" required /></div>
+                  <div class="full-span inline-actions"><button class="secondary-btn" type="button" id="loadAttendanceBtn">Load workers</button></div>
+                </form>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-header"><div><h3>Daily cost formula</h3><p>Attendance updates calculate real spend immediately.</p></div></div>
+              <div class="card-body summary-panel">
+                <div class="formula-box">
+                  <span class="badge primary">Attendance rule</span>
+                  <strong>Total daily cost = Sum of all present workers' daily rates</strong>
+                  <p class="muted">Absent worker cost = 0 for that date. This result updates the admin dashboard chart and summary table.</p>
+                </div>
+                <div class="summary-box">
+                  <div class="muted">Current selected total</div>
+                  <strong id="attendanceTotalCost">0.00</strong>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <article class="card">
+            <div class="card-header"><div><h3>Worker attendance</h3><p>Mark present or absent for each worker in the selected project.</p></div></div>
+            <div class="card-body">
+              <div id="attendanceWorkersContainer" class="workers-grid"></div>
+              <div class="inline-actions" style="margin-top: var(--space-5);">
+                <button class="primary-btn" type="button" id="saveAttendanceBtn">Submit attendance</button>
+                <button class="secondary-btn" type="button" id="markAllPresentBtn">Mark all present</button>
+                <button class="secondary-btn" type="button" id="markAllAbsentBtn">Mark all absent</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-header"><div><h3>Recent attendance history</h3><p>Last submitted records for review and verification.</p></div></div>
+            <div class="card-body table-wrap">
+              <table class="data-table" id="attendanceHistoryTable">
+                <thead><tr><th>Date</th><th>Project</th><th>Worker</th><th>Role</th><th>Status</th><th>Rate</th><th>Cost</th><th>Supervisor</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <nav class="mobile-bar" aria-label="Mobile navigation">
+    <button class="active" data-view-target="dashboardView">Dashboard</button>
+    <button data-view-target="projectsView">Projects</button>
+    <button data-view-target="attendanceView">Attendance</button>
+  </nav>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const demoData = {
+      user: { id: '1', username: 'admin', fullName: 'Admin User', role: 'administrator' },
+      users: [
+        { id: '1', username: 'admin', fullName: 'Admin User', role: 'administrator' },
+        { id: '2', username: 'james', fullName: 'James Carter', role: 'supervisor' },
+        { id: '3', username: 'maria', fullName: 'Maria Lopez', role: 'supervisor' }
+      ],
+      projects: [
+        { id: 'P1', name: 'Urban Development Phase 1', location: 'Pune', description: 'Core infrastructure work', startDate: '2026-05-01', estimatedCost: 4000 },
+        { id: 'P2', name: 'Civic Center Retrofit', location: 'Mumbai', description: 'Civil and electrical retrofit', startDate: '2026-05-04', estimatedCost: 3500 }
+      ],
+      laborRoles: [
+        { id: 'L1', roleName: 'Electrician', dailyRate: 180 },
+        { id: 'L2', roleName: 'Carpenter', dailyRate: 150 },
+        { id: 'L3', roleName: 'Mason', dailyRate: 160 }
+      ],
+      assignments: [
+        { id: 'A1', projectId: 'P1', supervisorId: '2' },
+        { id: 'A2', projectId: 'P2', supervisorId: '3' },
+        { id: 'A3', projectId: 'P1', supervisorId: '3' }
+      ],
+      workers: [
+        { id: 'W1', workerName: 'Ravi Shinde', workerCode: 'WK-101', projectId: 'P1', supervisorId: '2', laborRoleId: 'L1', dailyRate: 180 },
+        { id: 'W2', workerName: 'Amit Salunke', workerCode: 'WK-102', projectId: 'P1', supervisorId: '2', laborRoleId: 'L2', dailyRate: 150 },
+        { id: 'W3', workerName: 'Sanjay Pawar', workerCode: 'WK-103', projectId: 'P1', supervisorId: '3', laborRoleId: 'L3', dailyRate: 160 },
+        { id: 'W4', workerName: 'Karan More', workerCode: 'WK-104', projectId: 'P2', supervisorId: '3', laborRoleId: 'L1', dailyRate: 180 },
+        { id: 'W5', workerName: 'Mahesh Patil', workerCode: 'WK-105', projectId: 'P2', supervisorId: '3', laborRoleId: 'L2', dailyRate: 150 }
+      ],
+      attendance: [
+        { id: 'AT1', attendanceDate: '2026-05-18', projectId: 'P1', workerId: 'W1', supervisorId: '2', status: 'Present', dailyRate: 180, dailyCost: 180 },
+        { id: 'AT2', attendanceDate: '2026-05-18', projectId: 'P1', workerId: 'W2', supervisorId: '2', status: 'Present', dailyRate: 150, dailyCost: 150 },
+        { id: 'AT3', attendanceDate: '2026-05-18', projectId: 'P1', workerId: 'W3', supervisorId: '3', status: 'Absent', dailyRate: 160, dailyCost: 0 },
+        { id: 'AT4', attendanceDate: '2026-05-18', projectId: 'P2', workerId: 'W4', supervisorId: '3', status: 'Present', dailyRate: 180, dailyCost: 180 },
+        { id: 'AT5', attendanceDate: '2026-05-18', projectId: 'P2', workerId: 'W5', supervisorId: '3', status: 'Present', dailyRate: 150, dailyCost: 150 }
+      ]
+    };
+
+    const state = {
+      baseUrl: '',
+      loggedIn: false,
+      usingDemo: false,
+      user: null,
+      users: [],
+      projects: [],
+      laborRoles: [],
+      assignments: [],
+      workers: [],
+      attendance: [],
+      activeView: 'dashboardView',
+      charts: { cost: null, attendance: null },
+      currentAttendanceRows: []
+    };
+
+    const $ = (selector) => document.querySelector(selector);
+    const $$ = (selector) => Array.from(document.querySelectorAll(selector));
+
+    const els = {
+      loginScreen: $('#loginScreen'),
+      appShell: $('#appShell'),
+      loginForm: $('#loginForm'),
+      loadDemoBtn: $('#loadDemoBtn'),
+      toast: $('#toast'),
+      sidebarUserName: $('#sidebarUserName'),
+      sidebarUserMeta: $('#sidebarUserMeta'),
+      sidebarRoleText: $('#sidebarRoleText'),
+      pageTitle: $('#pageTitle'),
+      pageSubtitle: $('#pageSubtitle'),
+      metricsGrid: $('#metricsGrid'),
+      projectSummaryTableBody: $('#projectSummaryTable tbody'),
+      masterDataSummary: $('#masterDataSummary'),
+      attendanceWorkersContainer: $('#attendanceWorkersContainer'),
+      attendanceTotalCost: $('#attendanceTotalCost'),
+      attendanceHistoryTableBody: $('#attendanceHistoryTable tbody'),
+      syncStatusText: $('#syncStatusText'),
+      currentDateBadge: $('#currentDateBadge'),
+      attendanceProject: $('#attendanceProject'),
+      attendanceDate: $('#attendanceDate'),
+      assignProject: $('#assignProject'),
+      assignSupervisor: $('#assignSupervisor'),
+      workerProject: $('#workerProject'),
+      workerSupervisor: $('#workerSupervisor'),
+      workerRole: $('#workerRole')
+    };
+
+    function setSystemDate() {
+      const now = new Date();
+      els.currentDateBadge.textContent = now.toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' });
+      if (!els.attendanceDate.value) els.attendanceDate.value = now.toISOString().slice(0, 10);
+    }
+
+    function showToast(message, isError = false) {
+      els.toast.textContent = message;
+      els.toast.style.background = isError ? 'var(--color-error)' : 'var(--color-text)';
+      els.toast.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => els.toast.classList.remove('show'), 2500);
+    }
+
+    function setTheme(initialTheme) {
+      document.documentElement.setAttribute('data-theme', initialTheme);
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      setTheme(current === 'dark' ? 'light' : 'dark');
+    }
+
+    function formatCurrency(value) {
+      return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(Number(value || 0));
+    }
+
+    function escapeHtml(text) {
+      return String(text ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m]));
+    }
+
+    async function apiRequest(action, payload = {}, method = 'POST') {
+      if (state.usingDemo) return apiDemo(action, payload);
+      if (!state.baseUrl) throw new Error('Apps Script URL is missing.');
+      const url = new URL(state.baseUrl);
+      if (method === 'GET') url.searchParams.set('action', action);
+      const options = { method, headers: {} };
+      if (method === 'POST') {
+        options.headers['Content-Type'] = 'text/plain;charset=utf-8';
+        options.body = JSON.stringify({ action, ...payload });
+      }
+      const response = await fetch(url.toString(), options);
+      const data = await response.json();
+      if (!data.success) throw new Error(data.message || 'Request failed');
+      return data;
+    }
+
+    async function apiDemo(action, payload) {
+      switch (action) {
+        case 'login': {
+          const user = demoData.users.find(u => u.username === payload.username && (payload.password === '1234' || payload.password === u.username || payload.password === 'admin123'));
+          if (!user || user.role !== payload.role) throw new Error('Invalid demo login. Use admin/admin123 or james/1234 or maria/1234.');
+          demoData.user = user;
+          return { success: true, data: JSON.parse(JSON.stringify(demoData)) };
+        }
+        case 'bootstrap':
+          return { success: true, data: JSON.parse(JSON.stringify(demoData)) };
+        case 'createProject': {
+          demoData.projects.push({ id: 'P' + (Date.now()), ...payload });
+          return { success: true, data: JSON.parse(JSON.stringify(demoData)) };
+        }
+        case 'createUser': {
+          demoData.users.push({ id: 'U' + Date.now(), ...payload });
+          return { success: true, data: JSON.parse(JSON.stringify(demoData)) };
+        }
+        case 'createLaborRole': {
+          demoData.laborRoles.push({ id: 'L' + Date.now(), ...payload });
+          return { success: true, data: JSON.parse(JSON.stringify(demoData)) };
+        }
+        case 'assignSupervisor': {
+          demoData.assignments.push({ id: 'A' + Date.now(), ...payload });
+          return { success: true, data: JSON.parse(JSON.stringify(demoData)) };
+        }
+        case 'createWorker': {
+          demoData.workers.push({ id: 'W' + Date.now(), ...payload });
+          return { success: true, data: JSON.parse(JSON.stringify(demoData)) };
+        }
+        case 'saveAttendance': {
+          const keep = demoData.attendance.filter(r => !(r.projectId === payload.projectId && r.attendanceDate === payload.attendanceDate && payload.rows.some(x => x.workerId === r.workerId)));
+          payload.rows.forEach(row => keep.push({ id: 'AT' + Math.random().toString(36).slice(2, 8), attendanceDate: payload.attendanceDate, projectId: payload.projectId, supervisorId: row.supervisorId, workerId: row.workerId, status: row.status, dailyRate: row.dailyRate, dailyCost: row.status === 'Present' ? Number(row.dailyRate) : 0 }));
+          demoData.attendance = keep;
+          return { success: true, data: JSON.parse(JSON.stringify(demoData)) };
+        }
+        default:
+          return { success: true, data: JSON.parse(JSON.stringify(demoData)) };
+      }
+    }
+
+    function applyBootstrap(data) {
+      state.user = data.user || state.user;
+      state.users = data.users || [];
+      state.projects = data.projects || [];
+      state.laborRoles = data.laborRoles || [];
+      state.assignments = data.assignments || [];
+      state.workers = data.workers || [];
+      state.attendance = data.attendance || [];
+      renderApp();
+    }
+
+    function getProjectById(id) { return state.projects.find(p => p.id === id); }
+    function getUserById(id) { return state.users.find(u => u.id === id); }
+    function getRoleById(id) { return state.laborRoles.find(r => r.id === id); }
+
+    function getUserAssignedProjectIds(userId) {
+      return state.assignments.filter(a => a.supervisorId === userId).map(a => a.projectId);
+    }
+
+    function getVisibleProjects() {
+      if (state.user?.role === 'administrator') return state.projects;
+      const assigned = new Set(getUserAssignedProjectIds(state.user.id));
+      return state.projects.filter(p => assigned.has(p.id));
+    }
+
+    function getVisibleWorkers(projectId = null) {
+      const base = state.user?.role === 'administrator'
+        ? state.workers
+        : state.workers.filter(w => w.supervisorId === state.user.id || getUserAssignedProjectIds(state.user.id).includes(w.projectId));
+      return projectId ? base.filter(w => w.projectId === projectId) : base;
+    }
+
+    function getProjectActualCost(projectId) {
+      return state.attendance.filter(a => a.projectId === projectId).reduce((sum, row) => sum + Number(row.dailyCost || 0), 0);
+    }
+
+    function getProjectPresentWorkers(projectId, date = null) {
+      return state.attendance.filter(a => a.projectId === projectId && a.status === 'Present' && (!date || a.attendanceDate === date)).length;
+    }
+
+    function computeDashboardMetrics() {
+      const visibleProjects = getVisibleProjects();
+      const visibleProjectIds = new Set(visibleProjects.map(p => p.id));
+      const visibleWorkers = getVisibleWorkers();
+      const totalEstimated = visibleProjects.reduce((sum, p) => sum + Number(p.estimatedCost || 0), 0);
+      const totalActual = state.attendance.filter(a => visibleProjectIds.has(a.projectId)).reduce((sum, a) => sum + Number(a.dailyCost || 0), 0);
+      const today = els.attendanceDate.value || new Date().toISOString().slice(0, 10);
+      const todayPresent = state.attendance.filter(a => visibleProjectIds.has(a.projectId) && a.attendanceDate === today && a.status === 'Present').length;
+      const assignedSupervisors = state.user?.role === 'administrator'
+        ? state.users.filter(u => u.role === 'supervisor').length
+        : 1;
+      const budgetUse = totalEstimated ? Math.min(100, (totalActual / totalEstimated) * 100) : 0;
+      return [
+        { label: 'Live projects', value: visibleProjects.length, note: 'Currently active project setups', progress: Math.min(100, visibleProjects.length * 15) },
+        { label: 'Assigned supervisors', value: assignedSupervisors, note: 'Supervisors linked to projects', progress: Math.min(100, assignedSupervisors * 18) },
+        { label: 'Today present workers', value: todayPresent, note: 'Based on selected attendance date', progress: Math.min(100, todayPresent * 10) },
+        { label: 'Budget consumed', value: budgetUse.toFixed(1) + '%', note: `${formatCurrency(totalActual)} of ${formatCurrency(totalEstimated)}`, progress: budgetUse }
+      ];
+    }
+
+    function renderMetrics() {
+      const metrics = computeDashboardMetrics();
+      els.metricsGrid.innerHTML = metrics.map(item => `
+        <article class="card metric-card">
+          <span>${escapeHtml(item.label)}</span>
+          <strong>${escapeHtml(item.value)}</strong>
+          <small>${escapeHtml(item.note)}</small>
+          <div class="metric-bar"><div style="width:${item.progress}%"></div></div>
+        </article>
+      `).join('');
+    }
+
+    function renderProjectSummary() {
+      const visibleProjects = getVisibleProjects();
+      if (!visibleProjects.length) {
+        els.projectSummaryTableBody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><div class="hero-icon">P</div><p class="muted">No projects available.</p></div></td></tr>`;
+        return;
+      }
+      els.projectSummaryTableBody.innerHTML = visibleProjects.map(project => {
+        const supervisors = state.assignments.filter(a => a.projectId === project.id).map(a => getUserById(a.supervisorId)?.fullName).filter(Boolean);
+        const workers = state.workers.filter(w => w.projectId === project.id).length;
+        const actual = getProjectActualCost(project.id);
+        return `<tr>
+          <td><strong>${escapeHtml(project.name)}</strong><br><span class="muted">${escapeHtml(project.description || '')}</span></td>
+          <td>${escapeHtml(project.location || '-')}</td>
+          <td>${supervisors.length ? supervisors.map(n => `<span class="badge primary">${escapeHtml(n)}</span>`).join(' ') : '<span class="badge warning">Unassigned</span>'}</td>
+          <td>${workers}</td>
+          <td>${formatCurrency(project.estimatedCost || 0)}</td>
+          <td>${formatCurrency(actual)}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function renderMasterDataSummary() {
+      const visibleProjects = getVisibleProjects();
+      const visibleWorkers = getVisibleWorkers();
+      const supervisors = state.users.filter(u => u.role === 'supervisor');
+      const roles = state.laborRoles;
+      els.masterDataSummary.innerHTML = `
+        <div class="summary-box"><div class="muted">Projects</div><strong>${visibleProjects.length}</strong><p class="muted">Configured in the system</p></div>
+        <div class="summary-box"><div class="muted">Supervisors</div><strong>${supervisors.length}</strong><p class="muted">Available for assignment</p></div>
+        <div class="summary-box"><div class="muted">Labor roles</div><strong>${roles.length}</strong><p class="muted">Rate master entries</p></div>
+        <div class="summary-box"><div class="muted">Workers</div><strong>${visibleWorkers.length}</strong><p class="muted">Registered under projects</p></div>
+      `;
+    }
+
+    function renderDropdowns() {
+      const visibleProjects = getVisibleProjects();
+      const projectOptions = visibleProjects.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`).join('');
+      const supervisorOptions = state.users.filter(u => u.role === 'supervisor').map(u => `<option value="${escapeHtml(u.id)}">${escapeHtml(u.fullName)}</option>`).join('');
+      const roleOptions = state.laborRoles.map(r => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.roleName)} (${formatCurrency(r.dailyRate)})</option>`).join('');
+      [els.assignProject, els.workerProject, els.attendanceProject].forEach(el => el.innerHTML = projectOptions || '<option value="">No projects</option>');
+      [els.assignSupervisor, els.workerSupervisor].forEach(el => el.innerHTML = supervisorOptions || '<option value="">No supervisors</option>');
+      els.workerRole.innerHTML = roleOptions || '<option value="">No labor roles</option>';
+      if (state.user?.role === 'supervisor') {
+        $('#assignSupervisor').value = state.user.id;
+        $('#workerSupervisor').value = state.user.id;
+      }
+    }
+
+    function buildAttendanceRows(projectId) {
+      const filterDate = els.attendanceDate.value;
+      const workers = getVisibleWorkers(projectId);
+      const existing = state.attendance.filter(a => a.projectId === projectId && a.attendanceDate === filterDate);
+      state.currentAttendanceRows = workers.map(worker => {
+        const hit = existing.find(x => x.workerId === worker.id);
+        return {
+          workerId: worker.id,
+          workerName: worker.workerName,
+          supervisorId: worker.supervisorId,
+          roleName: getRoleById(worker.laborRoleId)?.roleName || '-',
+          dailyRate: Number(worker.dailyRate || 0),
+          status: hit?.status || 'Present'
+        };
+      });
+      renderAttendanceWorkers();
+    }
+
+    function updateAttendanceTotal() {
+      const total = state.currentAttendanceRows.reduce((sum, row) => sum + (row.status === 'Present' ? Number(row.dailyRate || 0) : 0), 0);
+      els.attendanceTotalCost.textContent = formatCurrency(total);
+    }
+
+    function renderAttendanceWorkers() {
+      if (!state.currentAttendanceRows.length) {
+        els.attendanceWorkersContainer.innerHTML = `<div class="empty-state"><div class="hero-icon">W</div><h3>No workers found</h3><p class="muted">Add workers first or select a project that contains worker records.</p></div>`;
+        updateAttendanceTotal();
+        return;
+      }
+      els.attendanceWorkersContainer.innerHTML = state.currentAttendanceRows.map((row, index) => `
+        <div class="worker-row">
+          <div class="worker-name">
+            <strong>${escapeHtml(row.workerName)}</strong>
+            <small>${escapeHtml(row.roleName)}</small>
+          </div>
+          <div><span class="badge primary">${formatCurrency(row.dailyRate)}</span></div>
+          <div>${escapeHtml(getUserById(row.supervisorId)?.fullName || '-')}</div>
+          <div class="toggle-group" role="group" aria-label="Attendance toggle for ${escapeHtml(row.workerName)}">
+            <button class="toggle-btn present ${row.status === 'Present' ? 'active present' : ''}" type="button" data-row-index="${index}" data-status="Present">Present</button>
+            <button class="toggle-btn absent ${row.status === 'Absent' ? 'active absent' : ''}" type="button" data-row-index="${index}" data-status="Absent">Absent</button>
+          </div>
+        </div>
+      `).join('');
+      updateAttendanceTotal();
+    }
+
+    function renderAttendanceHistory() {
+      const visibleProjectIds = new Set(getVisibleProjects().map(p => p.id));
+      const rows = state.attendance
+        .filter(a => visibleProjectIds.has(a.projectId))
+        .sort((a,b) => `${b.attendanceDate}${b.id}`.localeCompare(`${a.attendanceDate}${a.id}`))
+        .slice(0, 50);
+      if (!rows.length) {
+        els.attendanceHistoryTableBody.innerHTML = `<tr><td colspan="8"><div class="empty-state"><div class="hero-icon">H</div><p class="muted">No attendance submitted yet.</p></div></td></tr>`;
+        return;
+      }
+      els.attendanceHistoryTableBody.innerHTML = rows.map(row => {
+        const project = getProjectById(row.projectId);
+        const worker = state.workers.find(w => w.id === row.workerId);
+        const role = worker ? getRoleById(worker.laborRoleId) : null;
+        const supervisor = getUserById(row.supervisorId);
+        return `<tr>
+          <td>${escapeHtml(row.attendanceDate)}</td>
+          <td>${escapeHtml(project?.name || '-')}</td>
+          <td>${escapeHtml(worker?.workerName || '-')}</td>
+          <td>${escapeHtml(role?.roleName || '-')}</td>
+          <td>${row.status === 'Present' ? '<span class="badge success">Present</span>' : '<span class="badge warning">Absent</span>'}</td>
+          <td>${formatCurrency(row.dailyRate || 0)}</td>
+          <td>${formatCurrency(row.dailyCost || 0)}</td>
+          <td>${escapeHtml(supervisor?.fullName || '-')}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function renderCharts() {
+      const visibleProjects = getVisibleProjects();
+      const chartLabels = visibleProjects.map(p => p.name);
+      const estimated = visibleProjects.map(p => Number(p.estimatedCost || 0));
+      const actual = visibleProjects.map(p => getProjectActualCost(p.id));
+      const costCtx = document.getElementById('costChart');
+      if (state.charts.cost) state.charts.cost.destroy();
+      state.charts.cost = new Chart(costCtx, {
+        type: 'bar',
+        data: {
+          labels: chartLabels,
+          datasets: [
+            { label: 'Estimated', data: estimated, backgroundColor: 'rgba(1,105,111,0.75)', borderRadius: 8 },
+            { label: 'Actual', data: actual, backgroundColor: 'rgba(161,53,68,0.75)', borderRadius: 8 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'top' } },
+          scales: { y: { beginAtZero: true, ticks: { callback: (val) => new Intl.NumberFormat('en-IN').format(val) } } }
+        }
+      });
+
+      const recentDates = [...new Set(state.attendance.map(a => a.attendanceDate))].sort().slice(-7);
+      const counts = recentDates.map(date => state.attendance.filter(a => a.status === 'Present' && a.attendanceDate === date && getVisibleProjects().some(p => p.id === a.projectId)).length);
+      const attendanceCtx = document.getElementById('attendanceChart');
+      if (state.charts.attendance) state.charts.attendance.destroy();
+      state.charts.attendance = new Chart(attendanceCtx, {
+        type: 'line',
+        data: {
+          labels: recentDates,
+          datasets: [{ label: 'Present workers', data: counts, borderColor: 'rgba(79,152,163,1)', backgroundColor: 'rgba(79,152,163,0.15)', tension: 0.35, fill: true }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top' } }, scales: { y: { beginAtZero: true, precision: 0 } } }
+      });
+    }
+
+    function updateRoleUI() {
+      const isAdmin = state.user?.role === 'administrator';
+      $('#adminProjectsArea').classList.toggle('hidden', !isAdmin);
+      $('#supervisorProjectsArea').classList.toggle('hidden', isAdmin);
+      els.sidebarRoleText.textContent = isAdmin ? 'Administrator workspace' : 'Supervisor workspace';
+      $('#sidebarUserMeta').textContent = isAdmin ? 'Full access to setup and analytics' : 'Attendance access for assigned projects';
+      $$('.nav-btn[data-view-target="projectsView"], .mobile-bar button[data-view-target="projectsView"]').forEach(btn => btn.textContent = isAdmin ? 'Projects' : 'Projects');
+    }
+
+    function renderApp() {
+      if (!state.user) return;
+      els.sidebarUserName.textContent = state.user.fullName || state.user.username;
+      updateRoleUI();
+      renderMetrics();
+      renderProjectSummary();
+      renderMasterDataSummary();
+      renderDropdowns();
+      renderAttendanceHistory();
+      renderCharts();
+      setActiveView(state.activeView);
+      const firstProject = getVisibleProjects()[0]?.id || '';
+      if (firstProject && !els.attendanceProject.value) els.attendanceProject.value = firstProject;
+      if (firstProject) buildAttendanceRows(els.attendanceProject.value || firstProject);
+    }
+
+    function setActiveView(viewId) {
+      state.activeView = viewId;
+      $$('.view-panel').forEach(panel => panel.classList.toggle('hidden', panel.id !== viewId));
+      [...$$('.nav-btn'), ...$$('.mobile-bar button')].forEach(btn => btn.classList.toggle('active', btn.dataset.viewTarget === viewId));
+      const meta = {
+        dashboardView: ['Dashboard', 'Live labor cost tracking connected to Google Sheets.'],
+        projectsView: ['Project setup', 'Configure project, user, labor, and worker master data.'],
+        attendanceView: ['Attendance update', 'Mark daily presence and sync cost impact to dashboard.']
+      };
+      els.pageTitle.textContent = meta[viewId][0];
+      els.pageSubtitle.textContent = meta[viewId][1];
+    }
+
+    async function handleLogin({ baseUrl, username, password, role, demo = false }) {
+      try {
+        // Hardcoded Apps Script /exec URL
+        const HARDCODED_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbykMdL8y60b7nK4GrVS2qj-Zkw3Y54jUUGqpR_eRV_zyqYyr3So7C1X5NPtU_48Ng0k/exec'; // <-- Replace with your actual URL
+        state.baseUrl = HARDCODED_APPS_SCRIPT_URL;
+        state.usingDemo = demo;
+        els.syncStatusText.textContent = demo ? 'Demo mode' : 'Connected';
+        const result = await apiRequest('login', { username, password, role });
+        state.loggedIn = true;
+        applyBootstrap(result.data);
+        els.loginScreen.classList.add('hidden');
+        els.appShell.classList.remove('hidden');
+        document.querySelector('.mobile-bar').classList.remove('hidden');
+        showToast(`Welcome, ${result.data.user.fullName || result.data.user.username}`);
+      } catch (error) {
+        showToast(error.message, true);
+      }
+    }
+
+    async function refreshData() {
+      try {
+        const result = await apiRequest('bootstrap', { userId: state.user.id }, 'GET');
+        if (result.data.user) state.user = result.data.user;
+        applyBootstrap({ ...result.data, user: state.user });
+        showToast('Data refreshed successfully');
+      } catch (error) {
+        showToast(error.message, true);
+      }
+    }
+
+    async function submitEntity(action, payload, successText, form) {
+      try {
+        const result = await apiRequest(action, payload);
+        applyBootstrap({ ...result.data, user: state.user });
+        if (form) form.reset();
+        setSystemDate();
+        showToast(successText);
+      } catch (error) {
+        showToast(error.message, true);
+      }
+    }
+
+    function bindEvents() {
+      setTheme(window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      setSystemDate();
+      $('[data-theme-toggle]').addEventListener('click', toggleTheme);
+      els.loginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const form = new FormData(e.currentTarget);
+        handleLogin({
+          username: form.get('username').trim(),
+          password: form.get('password'),
+          role: form.get('role')
+        });
+      });
+      els.loadDemoBtn.addEventListener('click', () => {
+        $('#username').value = 'admin';
+        $('#password').value = 'admin123';
+        $('#role').value = 'administrator';
+        handleLogin({ username: 'admin', password: 'admin123', role: 'administrator', demo: true });
+      });
+      [...$$('.nav-btn'), ...$$('.mobile-bar button')].forEach(btn => btn.addEventListener('click', () => setActiveView(btn.dataset.viewTarget)));
+      $('#logoutBtn').addEventListener('click', () => window.location.reload());
+      $('#refreshBtn').addEventListener('click', refreshData);
+      $('#projectForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        submitEntity('createProject', {
+          name: $('#projectName').value.trim(),
+          location: $('#projectLocation').value.trim(),
+          description: $('#projectDescription').value.trim(),
+          startDate: $('#projectStartDate').value,
+          estimatedCost: Number($('#projectEstimatedCost').value || 0)
+        }, 'Project saved', e.currentTarget);
+      });
+      $('#userForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        submitEntity('createUser', {
+          fullName: $('#userFullName').value.trim(),
+          username: $('#userUsername').value.trim(),
+          password: $('#userPassword').value,
+          role: $('#userRole').value
+        }, 'User saved', e.currentTarget);
+      });
+      $('#laborRoleForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        submitEntity('createLaborRole', {
+          roleName: $('#laborRoleName').value.trim(),
+          dailyRate: Number($('#laborDailyRate').value || 0)
+        }, 'Labor role saved', e.currentTarget);
+      });
+      $('#assignmentForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        submitEntity('assignSupervisor', {
+          projectId: $('#assignProject').value,
+          supervisorId: $('#assignSupervisor').value
+        }, 'Supervisor assigned', e.currentTarget);
+      });
+      $('#workerRole').addEventListener('change', () => {
+        const role = getRoleById($('#workerRole').value);
+        if (role) $('#workerDailyRate').value = role.dailyRate;
+      });
+      $('#workerForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        submitEntity('createWorker', {
+          workerName: $('#workerName').value.trim(),
+          workerCode: $('#workerCode').value.trim(),
+          projectId: $('#workerProject').value,
+          supervisorId: $('#workerSupervisor').value,
+          laborRoleId: $('#workerRole').value,
+          dailyRate: Number($('#workerDailyRate').value || 0)
+        }, 'Worker saved', e.currentTarget);
+      });
+      $('#loadAttendanceBtn').addEventListener('click', () => buildAttendanceRows(els.attendanceProject.value));
+      els.attendanceWorkersContainer.addEventListener('click', (e) => {
+        const btn = e.target.closest('.toggle-btn');
+        if (!btn) return;
+        const index = Number(btn.dataset.rowIndex);
+        state.currentAttendanceRows[index].status = btn.dataset.status;
+        renderAttendanceWorkers();
+      });
+      $('#markAllPresentBtn').addEventListener('click', () => {
+        state.currentAttendanceRows = state.currentAttendanceRows.map(r => ({ ...r, status: 'Present' }));
+        renderAttendanceWorkers();
+      });
+      $('#markAllAbsentBtn').addEventListener('click', () => {
+        state.currentAttendanceRows = state.currentAttendanceRows.map(r => ({ ...r, status: 'Absent' }));
+        renderAttendanceWorkers();
+      });
+      $('#saveAttendanceBtn').addEventListener('click', async () => {
+        if (!els.attendanceProject.value || !els.attendanceDate.value) {
+          showToast('Select project and date first', true);
+          return;
+        }
+        try {
+          const result = await apiRequest('saveAttendance', {
+            projectId: els.attendanceProject.value,
+            attendanceDate: els.attendanceDate.value,
+            rows: state.currentAttendanceRows
+          });
+          applyBootstrap({ ...result.data, user: state.user });
+          showToast('Attendance submitted successfully');
+        } catch (error) {
+          showToast(error.message, true);
+        }
+      });
+      els.attendanceProject.addEventListener('change', () => buildAttendanceRows(els.attendanceProject.value));
+      els.attendanceDate.addEventListener('change', () => buildAttendanceRows(els.attendanceProject.value));
+    }
+
+    bindEvents();
+  </script>
+</body>
+</html>
